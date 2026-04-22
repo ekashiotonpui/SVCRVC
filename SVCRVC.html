@@ -2,35 +2,29 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>SCI SVC/RVC Analysis Tool</title>
+    <title>[Atellica SCI/CI] SVC/RVC Analysis Tool</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 10px 20px; background-color: #f0f2f5; color: #1c1e21; }
-        .container { max-width: 1200px; margin: 0 auto; background: white; padding: 15px 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
-        header { 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: baseline; 
-            margin-bottom: 15px; 
-            border-bottom: 2px solid #e4e6eb; 
-            padding-bottom: 5px; 
-        }
-        h1 { margin: 0; font-size: 24px; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 5px 20px; background-color: #f0f2f5; color: #1c1e21; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; padding: 10px 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; border-bottom: 2px solid #e4e6eb; padding-bottom: 5px; }
+        h1 { margin: 0; font-size: 22px; }
         .version { font-size: 14px; color: #adb5bd; font-weight: bold; }
-        .controls { display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 15px; padding: 15px; background: #f7f9fa; border-radius: 8px; border: 1px solid #e4e6eb; }
-        .upload-section { flex: 1 1 100%; padding-bottom: 10px; border-bottom: 1px solid #dee2e6; display: flex; justify-content: space-between; align-items: center; }
+        .controls { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; padding: 12px; background: #f7f9fa; border-radius: 8px; border: 1px solid #e4e6eb; }
+        .upload-section { flex: 1 1 100%; padding-bottom: 8px; border-bottom: 1px solid #dee2e6; display: flex; justify-content: space-between; align-items: center; }
+        .usage-hint { font-size: 11px; color: #65676b; margin-left: 20px; flex-grow: 1; line-height: 1.4; }
         .select-section { display: flex; gap: 15px; align-items: center; flex-wrap: wrap; }
         select { padding: 6px; border-radius: 6px; border: 1px solid #ccd0d5; min-width: 280px; font-family: 'Courier New', Courier, monospace; font-size: 12px; }
-        .clear-btn { padding: 6px 12px; background-color: #fa5252; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold; }
+        .clear-btn { padding: 6px 12px; background-color: #fa5252; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: bold; }
         .clear-btn:hover { background-color: #e03131; }
         .chart-container { position: relative; background: white; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; }
-        #chart { cursor: crosshair; width: 100%; height: 500px; }
+        #chart { cursor: crosshair; width: 100%; height: 480px; }
         .tooltip { position: absolute; padding: 10px; background: rgba(255, 255, 255, 0.95); border: 1px solid #ccc; border-radius: 6px; pointer-events: none; font-size: 12px; display: none; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
-        .info-panel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 15px; }
-        .slot-info { padding: 10px; border-radius: 6px; background: #fff; border-left: 5px solid #ccc; font-size: 12px; min-height: 90px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); line-height: 1.4; }
-        .info-label { font-weight: bold; font-size: 11px; text-transform: uppercase; margin-bottom: 4px; display: block; color: #65676b; }
+        .info-panel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+        .slot-info { padding: 10px; border-radius: 6px; background: #fff; border-left: 5px solid #ccc; font-size: 11px; min-height: 200px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); line-height: 1.3; }
+        .info-label { font-weight: bold; font-size: 10px; text-transform: uppercase; margin-bottom: 5px; display: block; color: #65676b; }
         .metadata-line { margin-bottom: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .metadata-key { color: #8a8d91; font-weight: 500; }
+        .metadata-key { color: #8a8d91; font-weight: 600; min-width: 110px; display: inline-block; }
         .color-dot { font-size: 18px; line-height: 1; vertical-align: middle; }
     </style>
 </head>
@@ -38,14 +32,19 @@
 
 <div class="container">
     <header>
-        <h1>SCI SVC/RVC Pressure Analysis</h1>
+        <h1>[Atellica SCI/CI] SVC/RVC Analysis</h1>
         <div class="version">v1.0</div>
     </header>
 
     <div class="controls">
         <div class="upload-section">
-            <input type="file" id="fileInput" multiple accept=".txt,.rvc">
-            <button class="clear-btn" id="clearAll">Reset All Slots</button>
+            <input type="file" id="fileInput" multiple accept=".txt,.rvc,.json">
+            <div class="usage-hint">
+                <strong>[Instruction]</strong><br>
+                1. Upload SVC or RVC files (.txt / .json / .rvc).<br>
+                2. Select files from dropdowns below.   (<strong>Wheel:</strong> Zoom / <strong>Drag:</strong> Pan / <strong>DoubleClick:</strong> Reset View)
+            </div>
+            <button class="clear-btn" id="clearAll">Purge All Data & Reset</button>
         </div>
         <div class="select-section">
             <div><span class="color-dot" style="color: #4dabf7;">●</span> <select id="select1"></select></div>
@@ -67,11 +66,11 @@
 </div>
 
 <script>
-    const margin = {top: 30, right: 30, bottom: 50, left: 70};
+    const margin = {top: 20, right: 30, bottom: 40, left: 70};
     const colors = ["#4dabf7", "#ff922b", "#51cf66"];
     let fileDataMap = new Map(); 
     
-    let currentXScale, currentYScale, xAxis, yAxis, xAxisG, yAxisG, linePath, svg, g, zoom;
+    let currentXScale, currentYScale, xAxis, yAxis, xAxisG, yAxisG, svg, g, zoom;
 
     const fileInput = document.getElementById('fileInput');
     const clearBtn = document.getElementById('clearAll');
@@ -91,25 +90,91 @@
         for (const file of files) {
             const text = await file.text();
             let result = null;
-            if (file.name.toLowerCase().endsWith('.rvc')) {
-                result = parseRVC(text);
-            } else {
-                result = parseSVC(text);
-            }
+            const ext = file.name.split('.').pop().toLowerCase();
+            
+            if (ext === 'rvc') result = parseRVC(text);
+            else if (ext === 'json') result = parseJSON(text);
+            else result = parseSVC(text);
+
             if (result) fileDataMap.set(file.name, result);
         }
         updateSelectOptions();
     });
 
     clearBtn.addEventListener('click', () => {
-        selects.forEach(s => s.value = "");
+        fileDataMap.clear();
+        fileInput.value = ""; 
+        selects.forEach(s => {
+            s.innerHTML = '<option value="">(Select file)</option>';
+            s.value = "";
+        });
         renderChart();
     });
+
+    function parseJSON(text) {
+        try {
+            const obj = JSON.parse(text);
+            const isRVC = obj.hasOwnProperty('RvcHeader');
+            const header = isRVC ? (obj.RvcHeader || {}) : (obj.SvcHeader || {});
+            
+            const rawPoints = obj.rawbkData || [];
+            if (rawPoints.length === 0) return null;
+            const data = rawPoints.map((v, i) => ({ index: i, value: parseFloat(v) })).filter(d => !isNaN(d.value));
+
+            // Regex-based extraction for ActualASPVolume
+            const getValRegex = (keyName) => {
+                const regex = new RegExp(`"${keyName}"\\s*:\\s*([0-9.]+|"[^"]*")`, 'g');
+                const matches = [...text.matchAll(regex)];
+                if (matches.length > 0) {
+                    const val = matches[matches.length - 1][1];
+                    return val.replace(/"/g, '');
+                }
+                return "N/A";
+            };
+
+            let details = [];
+            if (isRVC) {
+                details = [
+                    { k: 'InstrumentName', v: header.InstrumentName },
+                    { k: 'ActivityName', v: header.ActivityName },
+                    { k: 'SampleId', v: header.SampleId },
+                    { k: 'TestId', v: header.TestId },
+                    { k: 'ReagentPackId', v: header.ReagentPackId },
+                    { k: 'Asp1Well', v: header.Asp1Well },
+                    { k: 'Asp2Well', v: header.Asp2Well },
+                    { k: 'Asp1Vol', v: header.Asp1Vol },
+                    { k: 'Asp2Vol', v: header.Asp2Vol },
+                    { k: 'DispVol', v: header.DispVol }
+                ];
+            } else {
+                details = [
+                    { k: 'InstrumentName', v: header.InstrumentName },
+                    { k: 'SampleID', v: header.SampleID },
+                    { k: 'TDef', v: header.TDef },
+                    { k: 'TubeType', v: header.TubeType },
+                    { k: 'LLSFoundLoc', v: header.LLSFoundLocation },
+                    { k: 'ActualASPVolume', v: getValRegex("ActualASPVolume") }
+                ];
+            }
+
+            return {
+                type: isRVC ? 'CI-RVC-JSON' : 'CI-SVC-JSON',
+                locatorID: null, // CI製品にはLocatorIDは不要
+                details: details.map(item => ({ 
+                    k: item.k, 
+                    v: (item.v !== undefined && item.v !== null && item.v !== "") ? item.v : "N/A" 
+                })),
+                data
+            };
+        } catch (e) {
+            console.error("JSON Parse Error", e);
+            return null;
+        }
+    }
 
     function parseRVC(text) {
         const lines = text.split(/\r?\n/).map(l => l.trim());
         if (lines.length < 40) return null;
-
         const line1 = lines[0];
         let locatorID = "Unknown";
         if (line1.length > 1) {
@@ -117,26 +182,16 @@
             const decPart = parseInt(line1.substring(1));
             if (!isNaN(decPart)) locatorID = hexPrefix + decPart.toString(16).toUpperCase();
         }
-
-        const serial = lines[1] || "N/A";
-        const rawSampleID = lines[5] || "";
-        const sampleID = rawSampleID.startsWith(":&") ? rawSampleID.substring(2) : (rawSampleID || "N/A");
-        const assay = lines[9] || "N/A";
-        const barcode = lines[16] || "N/A";
-        const packSlot = lines[17] || "N/A";
-
-        const rawValues = lines.slice(38, lines.length - 70);
-        const data = rawValues.filter(d => d !== "").map((d, i) => ({ index: i, value: parseFloat(d) })).filter(d => !isNaN(d.value));
+        const data = lines.slice(38, lines.length - 70).filter(d => d !== "").map((d, i) => ({ index: i, value: parseFloat(d) })).filter(d => !isNaN(d.value));
 
         return { 
-            type: 'RVC',
+            type: 'Legacy-RVC',
             locatorID, 
             details: [
-                { k: 'Serial', v: serial },
-                { k: 'Sample ID', v: sampleID },
-                { k: 'Assay', v: assay },
-                { k: 'Pack Barcode', v: barcode },
-                { k: 'Pack Slot', v: packSlot }
+                { k: 'Serial', v: lines[1] || "N/A" },
+                { k: 'Sample ID', v: lines[5] || "N/A" },
+                { k: 'Assay', v: lines[9] || "N/A" },
+                { k: 'Pack Barcode', v: lines[16] || "N/A" }
             ],
             data 
         };
@@ -145,7 +200,6 @@
     function parseSVC(text) {
         const lines = text.split(/\r?\n/).map(l => l.trim());
         if (lines.length < 4) return null;
-
         const prefix = lines[0];
         const decValue = parseInt(lines[1]);
         let locatorID = prefix;
@@ -155,12 +209,10 @@
         const markerIndex = lines.findLastIndex(l => l === "8888");
         if (markerIndex !== -1 && lines[markerIndex + 1]) volume = lines[markerIndex + 1] + " uL";
 
-        // 100行カットに変更
-        const rawValues = lines.slice(3, lines.length - 100);
-        const data = rawValues.filter(d => d !== "").map((d, i) => ({ index: i, value: parseFloat(d) })).filter(d => !isNaN(d.value));
+        const data = lines.slice(3, lines.length - 100).filter(d => d !== "").map((d, i) => ({ index: i, value: parseFloat(d) })).filter(d => !isNaN(d.value));
 
         return { 
-            type: 'SVC',
+            type: 'Legacy-SVC',
             locatorID, 
             details: [{ k: 'Aspiration Vol', v: volume }],
             data 
@@ -175,7 +227,8 @@
             fileEntries.forEach(([filename, content]) => {
                 const opt = document.createElement('option');
                 opt.value = filename;
-                opt.textContent = `[${content.locatorID}] ${filename}`;
+                // LocatorIDがある場合のみ [ID] を付与
+                opt.textContent = content.locatorID ? `[${content.locatorID}] ${filename}` : filename;
                 select.appendChild(opt);
             });
             if (fileDataMap.has(currentSelection)) select.value = currentSelection;
@@ -207,16 +260,18 @@
     function renderChart() {
         updateMetadataDisplay();
         const container = document.querySelector('.chart-container');
+        if (!container) return;
         const width = container.clientWidth - margin.left - margin.right;
-        const height = 500 - margin.top - margin.bottom;
+        const height = 480 - margin.top - margin.bottom;
 
         svg = d3.select("#chart").attr("width", width + margin.left + margin.right).attr("height", height + margin.top + margin.bottom);
         svg.selectAll("*").remove();
-        svg.append("defs").append("clipPath").attr("id", "clip").append("rect").attr("width", width).attr("height", height);
-        g = svg.append("g").attr("transform", `translate(${margin.left},${margin.top})`);
-
+        
         const activeFiles = selects.map((s, i) => ({ filename: s.value, color: colors[i] })).filter(f => f.filename && fileDataMap.has(f.filename));
         if (activeFiles.length === 0) return;
+
+        svg.append("defs").append("clipPath").attr("id", "clip").append("rect").attr("width", width).attr("height", height);
+        g = svg.append("g").attr("transform", `translate(${margin.left},${margin.top})`);
 
         const allPoints = activeFiles.flatMap(f => fileDataMap.get(f.filename).data);
         const x = d3.scaleLinear().domain([0, d3.max(allPoints, d => d.index)]).range([0, width]);
@@ -228,7 +283,7 @@
         yAxisG = g.append("g").call(yAxis);
 
         const lineGroup = g.append("g").attr("clip-path", "url(#clip)");
-        linePath = lineGroup.selectAll(".line").data(activeFiles).enter().append("path")
+        const linePath = lineGroup.selectAll(".line").data(activeFiles).enter().append("path")
             .attr("fill", "none").attr("stroke", d => d.color).attr("stroke-width", 2)
             .attr("d", d => d3.line().x(p => x(p.index)).y(p => y(p.value))(fileDataMap.get(d.filename).data));
 
@@ -242,8 +297,7 @@
         svg.call(zoom).on("dblclick.zoom", () => svg.transition().duration(500).call(zoom.transform, d3.zoomIdentity));
 
         const tooltip = d3.select("#tooltip");
-        const mouseG = g.append("g");
-        const verticalLine = mouseG.append("path").style("stroke", "#adb5bd").style("stroke-width", "1px").style("stroke-dasharray", "3,3").style("opacity", "0");
+        const verticalLine = g.append("path").style("stroke", "#adb5bd").style("stroke-width", "1px").style("stroke-dasharray", "3,3").style("opacity", "0");
 
         svg.on("mousemove", function(event) {
             const [mX, mY] = d3.pointer(event, g.node());
@@ -254,7 +308,11 @@
             activeFiles.forEach(f => {
                 const fileObj = fileDataMap.get(f.filename);
                 const point = fileObj.data.find(p => p.index === xIdx);
-                if (point) { found = true; html += `<div style="margin:2px 0"><span style="color:${f.color}">●</span> <strong>${fileObj.locatorID}</strong>: ${point.value.toFixed(2)}</div>`; }
+                if (point) { 
+                    found = true; 
+                    const label = fileObj.locatorID || "CI Data";
+                    html += `<div style="margin:2px 0"><span style="color:${f.color}">●</span> <strong>${label}</strong>: ${point.value.toFixed(2)}</div>`; 
+                }
             });
             if (found) {
                 verticalLine.style("opacity", "1").attr("d", () => `M${currentXScale(xIdx)},0V${height}`);
